@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>XCODE — حلول برمجية متكاملة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg-deep: #030a0f;
+  --bg-dark: #060f17;
+  --bg-card: #0a1a25;
+  --bg-card2: #0d2233;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --accent3: #00ff9d;
+  --text: #e8f4f8;
+  --text-muted: #7a9db8;
+  --border: rgba(0,212,255,0.15);
+  --border2: rgba(0,212,255,0.08);
+  --glow: 0 0 40px rgba(0,212,255,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  overflow-x: hidden;
+  direction: rtl;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── GRID BG ── */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  padding: 0 40px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(3,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  transition: all 0.3s;
+}
+
+.logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-decoration: none;
+  position: relative;
+}
+.logo::after {
+  content: '_';
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.nav-links {
+  display: flex;
+  gap: 30px;
+  list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  right: 0;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-cta {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 9px 22px;
+  border-radius: 4px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.nav-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateX(110%);
+  transition: transform 0.3s;
+  z-index: -1;
+}
+.nav-cta:hover { color: #000; }
+.nav-cta:hover::before { transform: translateX(0); }
+
+/* ── SECTIONS COMMON ── */
+section { position: relative; z-index: 1; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-glow2 {
+  position: absolute;
+  top: 60%;
+  left: 20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(0,255,157,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,212,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 6px 18px;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 30px;
+  animation: fadeUp 0.8s ease both;
+}
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent3);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+.hero-title {
+  font-size: clamp(38px, 6vw, 80px);
+  font-weight: 900;
+  line-height: 1.15;
+  margin-bottom: 24px;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+.hero-title .brand {
+  font-family: 'Space Mono', monospace;
+  color: var(--accent);
+  letter-spacing: 4px;
+}
+.hero-title .sub {
+  display: block;
+  font-size: 0.55em;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 10px;
+  letter-spacing: 0;
+}
+
+.hero-desc {
+  font-size: 18px;
+  color: var(--text-muted);
+  max-width: 600px;
+  line-height: 1.9;
+  margin-bottom: 40px;
+  animation: fadeUp 0.8s 0.2s ease both;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  animation: fadeUp 0.8s 0.3s ease both;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  padding: 14px 32px;
+  border-radius: 4px;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  transition: all 0.3s;
+  box-shadow: 0 0 30px rgba(0,212,255,0.3);
+}
+.btn-primary:hover {
+  background: #fff;
+  box-shadow: 0 0 50px rgba(0,212,255,0.5);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  padding: 14px 32px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-family: 'Cairo', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: all 0.3s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+.hero-trusted {
+  margin-top: 60px;
+  font-size: 13px;
+  color: var(--text-muted);
+  animation: fadeUp 0.8s 0.4s ease both;
+}
+.hero-trusted span { color: var(--accent); font-weight: 700; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── MARQUEE ── */
+.marquee-section {
+  padding: 40px 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border2);
+  border-bottom: 1px solid var(--border2);
+  background: rgba(0,212,255,0.02);
+}
+.marquee-label {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.marquee-track {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: marquee 25s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.marquee-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 40px;
+  color: var(--text-muted);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  border-right: 1px solid var(--border2);
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.marquee-item:hover { color: var(--accent); }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+.section-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+.section-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+
+/* ── SERVICES ── */
+#services {
+  padding: 100px 60px;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.service-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 36px 28px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 0; height: 2px;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.service-card:hover {
+  border-color: var(--border);
+  transform: translateY(-4px);
+  box-shadow: var(--glow);
+}
+.service-card:hover::before { width: 100%; }
+
+.service-icon {
+  width: 56px; height: 56px;
+  background: rgba(0,212,255,0.08);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  font-size: 26px;
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.service-card:hover .service-icon {
+  background: rgba(0,212,255,0.15);
+  box-shadow: 0 0 20px rgba(0,212,255,0.2);
+}
+
+.service-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.service-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+/* ── WHY US ── */
+#why-us {
+  padding: 100px 60px;
+  background: linear-gradient(180deg, transparent, rgba(0,212,255,0.02), transparent);
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.why-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 40px;
+  transition: all 0.3s;
+  position: relative;
+}
+.why-card:hover {
+  border-color: rgba(0,212,255,0.25);
+  box-shadow: var(--glow);
+}
+.why-card-large {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.why-icon-wrap {
+  width: 64px; height: 64px;
+  border-radius: 10px;
+  background: rgba(0,212,255,0.07);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  margin-bottom: 20px;
+}
+
+.why-card h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--text);
+}
+.why-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+.check-list {
+  list-style: none;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.check-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.check-list li::before {
+  content: '✓';
+  color: var(--accent3);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── PORTFOLIO ── */
+#portfolio {
+  padding: 100px 60px;
+}
+
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.portfolio-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.portfolio-card:hover {
+  border-color: var(--border);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), var(--glow);
+}
+
+.portfolio-thumb {
+  height: 180px;
+  background: var(--bg-card2);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio-thumb-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  opacity: 0.3;
+  letter-spacing: 4px;
+  transition: all 0.3s;
+}
+.portfolio-card:hover .portfolio-thumb-inner { opacity: 0.6; transform: scale(1.1); }
+
+.portfolio-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--bg-card2), transparent);
+}
+
+.portfolio-info {
+  padding: 20px 22px;
+}
+.portfolio-domain {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.portfolio-card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  height: 100%;
+}
+
+.portfolio-visit-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  background: var(--accent);
+  color: #000;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 22px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  z-index: 5;
+  pointer-events: none;
+}
+.portfolio-card:hover .portfolio-visit-btn {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.portfolio-card:hover .portfolio-thumb-inner {
+  filter: blur(2px);
+}
+
+.portfolio-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent3);
+  letter-spacing: 1px;
+  background: rgba(0,255,157,0.07);
+  border: 1px solid rgba(0,255,157,0.15);
+  border-radius: 2px;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+}
+
+.portfolio-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* ── HOW WE WORK ── */
+#how-we-work {
+  padding: 100px 60px;
+  background: rgba(0,212,255,0.01);
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 28px 22px;
+  position: relative;
+  transition: all 0.3s;
+}
+.step-card:hover {
+  border-color: var(--border);
+  box-shadow: var(--glow);
+}
+
+.step-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 42px;
+  font-weight: 700;
+  color: rgba(0,212,255,0.1);
+  line-height: 1;
+  margin-bottom: 16px;
+  transition: color 0.3s;
+}
+.step-card:hover .step-num { color: rgba(0,212,255,0.2); }
+
+.step-icon {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+.step-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.step-card p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* ── TESTIMONIALS ── */
+#testimonials {
+  padding: 100px 60px;
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.testimonial-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 32px;
+  transition: all 0.3s;
+  position: relative;
+}
+.testimonial-card:hover {
+  border-color: rgba(0,212,255,0.2);
+  box-shadow: var(--glow);
+}
+.testimonial-card::before {
+  content: '"';
+  position: absolute;
+  top: 20px; left: 24px;
+  font-size: 60px;
+  font-weight: 900;
+  color: rgba(0,212,255,0.1);
+  line-height: 1;
+  font-family: Georgia, serif;
+}
+
+.testimonial-text {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.9;
+  margin-bottom: 24px;
+  margin-top: 20px;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--border2);
+  padding-top: 20px;
+}
+.author-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: #000;
+  flex-shrink: 0;
+}
+.author-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.author-role {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── STATS ── */
+#stats {
+  padding: 80px 60px;
+  border-top: 1px solid var(--border2);
+  border-bottom: 1px solid var(--border2);
+  background: rgba(0,212,255,0.02);
+}
+
+.stats-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  text-align: center;
+}
+
+.stat-item {}
+.stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 54px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-label {
+  font-size: 15px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* ── FAQ ── */
+#faq {
+  padding: 100px 60px;
+}
+
+.faq-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.faq-item {
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.faq-item.open { border-color: var(--border); }
+
+.faq-q {
+  padding: 20px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: color 0.3s;
+  user-select: none;
+}
+.faq-q:hover, .faq-item.open .faq-q { color: var(--accent); }
+
+.faq-arrow {
+  font-size: 18px;
+  transition: transform 0.3s;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.faq-item.open .faq-arrow { transform: rotate(180deg); color: var(--accent); }
+
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.3s;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.9;
+  padding: 0 24px;
+}
+.faq-item.open .faq-a {
+  max-height: 300px;
+  padding: 0 24px 20px;
+}
+
+/* ── CONTACT ── */
+#contact {
+  padding: 80px 60px;
+}
+.contact-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.contact-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 32px;
+  text-align: center;
+  transition: all 0.3s;
+}
+.contact-card:hover {
+  border-color: var(--border);
+  box-shadow: var(--glow);
+}
+.contact-icon { font-size: 36px; margin-bottom: 14px; }
+.contact-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.contact-card a, .contact-card p {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  line-height: 1.7;
+  display: block;
+}
+
+/* ── FOOTER ── */
+footer {
+  padding: 60px 60px 30px;
+  border-top: 1px solid var(--border2);
+  position: relative;
+  z-index: 1;
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 40px;
+}
+.footer-brand .logo { font-size: 26px; display: inline-block; margin-bottom: 16px; }
+.footer-brand p { font-size: 14px; color: var(--text-muted); line-height: 1.8; max-width: 300px; }
+
+.footer-social {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.social-btn {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 16px;
+  transition: all 0.3s;
+}
+.social-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.08); }
+
+.footer-col h5 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul a {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-col ul a:hover { color: var(--accent); }
+
+.footer-bottom {
+  border-top: 1px solid var(--border2);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.footer-bottom span { font-family: 'Space Mono', monospace; color: var(--accent); }
+
+/* ── CTA BAND ── */
+.cta-band {
+  padding: 80px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0,212,255,0.07) 0%, transparent 70%);
+}
+.cta-band h2 {
+  font-size: clamp(28px, 4vw, 50px);
+  font-weight: 900;
+  margin-bottom: 16px;
+  position: relative;
+}
+.cta-band h2 span { color: var(--accent); }
+.cta-band p {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-bottom: 36px;
+  position: relative;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+  .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  .testimonials-grid { grid-template-columns: 1fr 1fr; }
+  .portfolio-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  #hero, #services, #why-us, #portfolio, #how-we-work, #testimonials, #stats, #faq, #contact, footer, .cta-band { padding-left: 20px; padding-right: 20px; }
+  .services-grid, .steps-grid, .portfolio-grid, .testimonials-grid, .why-grid, .contact-inner { grid-template-columns: 1fr; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+  .footer-inner { grid-template-columns: 1fr; gap: 30px; }
+  .why-card-large { grid-column: span 1; grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="#" class="logo">XCODE</a>
+  <ul class="nav-links">
+    <li><a href="#services">الخدمات</a></li>
+    <li><a href="#why-us">لماذا نحن</a></li>
+    <li><a href="#portfolio">أعمالنا</a></li>
+    <li><a href="#testimonials">عملاؤنا</a></li>
+  </ul>
+  <a href="https://wa.me/201000000000?text=مرحباً،%20أريد%20البدء%20في%20مشروع%20جديد" class="nav-cta">تواصل معنا</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-badge">🚀 &nbsp; شريكك التقني الموثوق</div>
+
+  <h1 class="hero-title">
+    <span class="brand">XCODE</span>
+    <span class="sub">بوابتك إلى حلول برمجية متكاملة ومبتكرة<br>تجمع بين الإبداع والاحترافية</span>
+  </h1>
+
+  <p class="hero-desc">
+    نبني تجارب رقمية استثنائية — من المواقع والتطبيقات إلى الأنظمة المتكاملة، نحوّل أفكارك إلى واقع يتجاوز توقعاتك.
+  </p>
+
+  <div class="hero-btns">
+    <a href="https://wa.me/201000000000?text=مرحباً،%20أريد%20البدء%20في%20مشروع%20جديد" class="btn-primary">ابدأ مشروعك الآن</a>
+    <a href="#portfolio" class="btn-secondary">شاهد أعمالنا</a>
+  </div>
+
+  <p class="hero-trusted">موثوق بها من أكثر من <span>500+</span> شركة حول العالم</p>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-section">
+  <p class="marquee-label">شركاؤنا وعملاؤنا</p>
+  <div style="overflow:hidden;">
+    <div class="marquee-track" id="marqueeTrack">
+      <span class="marquee-item">TECHCORP</span>
+      <span class="marquee-item">NEXASOFT</span>
+      <span class="marquee-item">DEVSTUDIO</span>
+      <span class="marquee-item">PIXEL LAB</span>
+      <span class="marquee-item">CLOUD SYS</span>
+      <span class="marquee-item">DATALINE</span>
+      <span class="marquee-item">INFOBYTE</span>
+      <span class="marquee-item">WEBCRAFT</span>
+      <span class="marquee-item">APPFORGE</span>
+      <span class="marquee-item">CODEHIVE</span>
+      <span class="marquee-item">NETPULSE</span>
+      <span class="marquee-item">DIGITEX</span>
+      <!-- duplicate for seamless loop -->
+      <span class="marquee-item">TECHCORP</span>
+      <span class="marquee-item">NEXASOFT</span>
+      <span class="marquee-item">DEVSTUDIO</span>
+      <span class="marquee-item">PIXEL LAB</span>
+      <span class="marquee-item">CLOUD SYS</span>
+      <span class="marquee-item">DATALINE</span>
+      <span class="marquee-item">INFOBYTE</span>
+      <span class="marquee-item">WEBCRAFT</span>
+      <span class="marquee-item">APPFORGE</span>
+      <span class="marquee-item">CODEHIVE</span>
+      <span class="marquee-item">NETPULSE</span>
+      <span class="marquee-item">DIGITEX</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="section-header reveal">
+    <div class="section-tag">// الخدمات</div>
+    <h2 class="section-title">تعرف على الخدمات التي نقدمها</h2>
+    <p class="section-subtitle">نقدم حلول برمجة وتصميم احترافية تلبي احتياجاتك بكفاءة وابتكار</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon">🌐</div>
+      <h3>برمجة المواقع</h3>
+      <p>نقوم ببرمجة وتطوير مواقع ويب متكاملة وسهلة الاستخدام تناسب جميع احتياجاتك</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">📱</div>
+      <h3>برمجة التطبيقات</h3>
+      <p>نصمم ونطور تطبيقات متخصصة للهواتف الذكية تلبي متطلباتك الخاصة</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🎨</div>
+      <h3>تصميم UI/UX</h3>
+      <p>نوفر تصميمات واجهات مستخدم سهلة وجذابة لتعزيز تجربة المستخدم</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">✦</div>
+      <h3>تصميم البراندنج</h3>
+      <p>نبدع هوية بصرية فريدة ومميزة تعكس هوية علامتك التجارية</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">📈</div>
+      <h3>التسويق الإلكتروني</h3>
+      <p>نقدم استراتيجيات تسويق رقمي متكاملة لتعزيز وجودك على الإنترنت وزيادة مبيعاتك</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🗂️</div>
+      <h3>إدارة المشاريع</h3>
+      <p>نوفر حلولاً متكاملة لإدارة مشاريعك بكفاءة ومتابعتها من خلال أدوات حديثة</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">📣</div>
+      <h3>إدارة السوشيال ميديا</h3>
+      <p>ندير حساباتك على وسائل التواصل الاجتماعي لزيادة التفاعل وبناء قاعدة جماهيرية</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🔍</div>
+      <h3>اختبار المواقع والتطبيقات</h3>
+      <p>نختبر مواقعك وتطبيقاتك بدقة لضمان أدائها العالي وخلوها من الأخطاء</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🚀</div>
+      <h3>تطوير المشاريع</h3>
+      <p>نساعدك في تحويل أفكارك إلى مشاريع ناجحة من خلال تخطيط وتنفيذ استراتيجيات متميزة</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY US ── -->
+<section id="why-us">
+  <div class="section-header reveal">
+    <div class="section-tag">// لماذا XCODE</div>
+    <h2 class="section-title">لماذا تختار XCODE معك</h2>
+    <p class="section-subtitle">تعرف على ما يميزنا ويجعلنا الخيار الأمثل لمشروعك</p>
+  </div>
+
+  <div class="why-grid" style="max-width:1200px;margin:0 auto;">
+    <div class="why-card reveal">
+      <div class="why-icon-wrap">🚀</div>
+      <h2>نقلة نوعية لمشروعك</h2>
+      <p>حقق قفزة كبيرة في مشروعك من خلال حلولنا المتكاملة في البرمجة والتصميم. نساعدك في تحويل رؤيتك إلى واقع ملموس.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon-wrap">🛡️</div>
+      <h2>فحص شامل للأمان</h2>
+      <p>نضمن لك موقعًا أو تطبيقًا خاليًا من الثغرات من خلال اختبارات أمان دقيقة وشاملة.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon-wrap">💎</div>
+      <h2>تصميم متميز وفريد</h2>
+      <p>تميّز عن الآخرين بتصميمات إبداعية تعكس هوية مشروعك. نصمم واجهات جذابة تترك انطباعًا لا يُنسى.</p>
+    </div>
+    <div class="why-card why-card-large reveal">
+      <div>
+        <div class="why-icon-wrap">🔍</div>
+        <h2>تهيئة مشروعك لمحركات البحث</h2>
+        <p>نركز على بناء هيكل برمجي متكامل ومحسّن لمحركات البحث لضمان تحسين ترتيب موقعك وزيادة ظهوره.</p>
+        <ul class="check-list">
+          <li>شيفرة نظيفة وسريعة التحميل</li>
+          <li>تحسين عناصر الميتا (Meta Tags)</li>
+          <li>تعزيز تجربة المستخدم المستهدفة</li>
+          <li>نتائج ملحوظة وزيادة في الزيارات</li>
+        </ul>
+      </div>
+      <div>
+        <div class="why-icon-wrap">⚡</div>
+        <h2>كود قابل للتطوير والتوسع</h2>
+        <p>نحرص على كتابة كود مرن وسهل التعديل، مما يضمن إمكانية تطوير مشروعك وتوسيعه بسهولة في المستقبل.</p>
+        <ul class="check-list">
+          <li>تصميم بنية كود مرنة</li>
+          <li>تحسين الأداء مع التوسع</li>
+          <li>إضافة ميزات جديدة بسهولة</li>
+          <li>توثيق شامل لتسهيل الصيانة</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PORTFOLIO ── -->
+<section id="portfolio">
+  <div class="section-header reveal">
+    <div class="section-tag">// أعمالنا</div>
+    <h2 class="section-title">بعض أعمالنا المميزة</h2>
+    <p class="section-subtitle">نماذج من مشاريعنا التي تعكس خبرتنا واحترافيتنا في مختلف المجالات</p>
+  </div>
+
+  <div class="portfolio-grid">
+
+    <div class="portfolio-card reveal">
+      <a href="https://deepstrike.io" target="_blank" rel="noopener" class="portfolio-card-link">
+        <div class="portfolio-thumb" style="background:linear-gradient(135deg,#030a0f,#0d2233);">
+          <div class="portfolio-thumb-inner">SEC</div>
+          <div class="portfolio-overlay"></div>
+          <div class="portfolio-visit-btn">🔗 زيارة الموقع</div>
+        </div>
+        <div class="portfolio-info">
+          <div class="portfolio-type-badge">🌐 موقع ويب</div>
+          <div class="portfolio-domain">deepstrike.io</div>
+          <div class="portfolio-title">منصة متخصصة في اختبار الاختراق ومحاكاة الهجمات لتأمين أنظمتك</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="portfolio-card reveal">
+      <a href="https://safiruni.com" target="_blank" rel="noopener" class="portfolio-card-link">
+        <div class="portfolio-thumb" style="background:linear-gradient(135deg,#0a1a25,#0d2233);">
+          <div class="portfolio-thumb-inner">EDU</div>
+          <div class="portfolio-overlay"></div>
+          <div class="portfolio-visit-btn">🔗 زيارة الموقع</div>
+        </div>
+        <div class="portfolio-info">
+          <div class="portfolio-type-badge">🌐 موقع ويب</div>
+          <div class="portfolio-domain">safiruni.com</div>
+          <div class="portfolio-title">أكبر دليل شامل للجامعات الخاصة والأهلية في مصر</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="portfolio-card reveal">
+      <a href="https://eduvalu.com" target="_blank" rel="noopener" class="portfolio-card-link">
+        <div class="portfolio-thumb" style="background:linear-gradient(135deg,#060f17,#0a1a25);">
+          <div class="portfolio-thumb-inner">SCH</div>
+          <div class="portfolio-overlay"></div>
+          <div class="portfolio-visit-btn">🔗 زيارة الموقع</div>
+        </div>
+        <div class="portfolio-info">
+          <div class="portfolio-type-badge">🌐 موقع ويب</div>
+          <div class="portfolio-domain">eduvalu.com</div>
+          <div class="portfolio-title">أكبر موقع للثانوية العامة في مصر مع نخبة من أفضل المدرسين</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="portfolio-card reveal">
+      <a href="https://darkentry.net" target="_blank" rel="noopener" class="portfolio-card-link">
+        <div class="portfolio-thumb" style="background:linear-gradient(135deg,#0d2233,#030a0f);">
+          <div class="portfolio-thumb-inner">CYB</div>
+          <div class="portfolio-overlay"></div>
+          <div class="portfolio-visit-btn">🔗 زيارة الموقع</div>
+        </div>
+        <div class="portfolio-info">
+          <div class="portfolio-type-badge">🌐 موقع ويب</div>
+          <div class="portfolio-domain">darkentry.net</div>
+          <div class="portfolio-title">من أكبر شركات الأمن السيبراني في اكتشاف أحدث الثغرات الأمنية</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="portfolio-card reveal">
+      <a href="https://cvexploits.io" target="_blank" rel="noopener" class="portfolio-card-link">
+        <div class="portfolio-thumb" style="background:linear-gradient(135deg,#060f17,#0d2233);">
+          <div class="portfolio-thumb-inner">CVE</div>
+          <div class="portfolio-overlay"></div>
+          <div class="portfolio-visit-btn">🔗 زيارة الموقع</div>
+        </div>
+        <div class="portfolio-info">
+          <div class="portfolio-type-badge">🌐 موقع ويب</div>
+          <div class="portfolio-domain">cvexploits.io</div>
+          <div class="portfolio-title">قاعدة بيانات شاملة للثغرات الأمنية CVE من مختلف المصادر</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="portfolio-card reveal">
+      <a href="https://syvter.com" target="_blank" rel="noopener" class="portfolio-card-link">
+        <div class="portfolio-thumb" style="background:linear-gradient(135deg,#0a1a25,#060f17);">
+          <div class="portfolio-thumb-inner">APP</div>
+          <div class="portfolio-overlay"></div>
+          <div class="portfolio-visit-btn">📱 زيارة التطبيق</div>
+        </div>
+        <div class="portfolio-info">
+          <div class="portfolio-type-badge">📱 تطبيق موبايل</div>
+          <div class="portfolio-domain">syvter.com</div>
+          <div class="portfolio-title">تطبيق لشراء المنتجات وتوصيل هدايا المغتربين لعائلاتهم في مصر</div>
+        </div>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── HOW WE WORK ── -->
+<section id="how-we-work">
+  <div class="section-header reveal">
+    <div class="section-tag">// كيف نعمل</div>
+    <h2 class="section-title">عملية تسليم مشروعك خطوة بخطوة</h2>
+    <p class="section-subtitle">منهجية واضحة ومُجرَّبة لضمان تسليم مشروعك بأعلى جودة وفي الموعد المحدد</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">📋</div>
+      <h3>تحديد الاحتياج والتفاصيل</h3>
+      <p>نفهم متطلباتك وتفاصيل المشروع بشكل دقيق من البداية</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔬</div>
+      <h3>بحث ودراسة المشروع</h3>
+      <p>دراسة معمقة لنطاق المشروع والسوق المستهدف</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">03</div>
+      <div class="step-icon">🗺️</div>
+      <h3>التخطيط وتحديد المهام</h3>
+      <p>خطة عمل مفصلة تشمل جميع المهام والجداول الزمنية</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">04</div>
+      <div class="step-icon">🎨</div>
+      <h3>البدء في التصميم UI/UX</h3>
+      <p>تصميم واجهات جذابة وتجربة مستخدم مريحة ومميزة</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">05</div>
+      <div class="step-icon">💻</div>
+      <h3>البدء في البرمجة</h3>
+      <p>برمجة وتطوير المشروع بأحدث التقنيات وأفضل الممارسات</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">06</div>
+      <div class="step-icon">🔧</div>
+      <h3>حل المشكلات والاختبار</h3>
+      <p>اختبار دقيق واكتشاف وحل أي مشاكل أو ثغرات</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">07</div>
+      <div class="step-icon">🛡️</div>
+      <h3>اختبار الأمان والثغرات</h3>
+      <p>اختبار شامل للتأكد من خلو المشروع من أي ثغرات أمنية</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">08</div>
+      <div class="step-icon">🚀</div>
+      <h3>الإطلاق والإدارة</h3>
+      <p>إطلاق المشروع وبدء التسويق وإدارة وسائل التواصل</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section id="testimonials">
+  <div class="section-header reveal">
+    <div class="section-tag">// آراء العملاء</div>
+    <h2 class="section-title">ماذا يقول عملاؤنا</h2>
+    <p class="section-subtitle">تجارب حقيقية من شركاء نجحنا في تحقيق أهدافهم معاً</p>
+  </div>
+
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">من أفضل الشركات التي تعاملت معها، التسليم في الموعد وجودة التصميم تفوق التوقعات. فريق XCODE محترف جداً ويفهم ما تريد بالضبط.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">أ</div>
+        <div>
+          <div class="author-name">أحمد السيد</div>
+          <div class="author-role">CEO — TechStart Egypt</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">أعادوا تصميم موقع شركتنا بطريقة احترافية تعكس هوية العلامة التجارية. قليل من الشركات تقدر تتعامل مع هذا المستوى من التفاصيل.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#00ff9d,#00d4ff);">خ</div>
+        <div>
+          <div class="author-name">خالد منصور</div>
+          <div class="author-role">Founder — DevPeak</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">أنصح بشدة بالتعامل مع XCODE. تجد الابتكار والاحترافية في كل خطوة. يجعلون عملية التطوير والتصميم ممتعة وفعالة وسهلة.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#00d4ff,#0099cc);">م</div>
+        <div>
+          <div class="author-name">محمد الشافعي</div>
+          <div class="author-role">CTO — CloudSys</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">تجربتي مع XCODE كانت رائعة بكل المقاييس. الفريق استجاب بسرعة لكل متطلباتي وحقق النتائج بدقة وجودة عالية.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#00ff9d,#00d4ff);">س</div>
+        <div>
+          <div class="author-name">سارة إبراهيم</div>
+          <div class="author-role">Manager — PaySys</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">الشركة الوحيدة اللي حسيت إنها بتفهم فعلاً اللي أنا عايزه. مش بس بتنفذ، بتقترح وبتحسن. نتيجة الموقع تجاوزت كل توقعاتي.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ffd93d);">ي</div>
+        <div>
+          <div class="author-name">يوسف الغامدي</div>
+          <div class="author-role">CEO — NexaShop</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <p class="testimonial-text">نتائج ممتازة في محركات البحث، تصميم عصري، وكود نظيف وسريع. ده اللي وعدونا بيه وده بالظبط اللي حصل. شركة تستاهل الثقة.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#a8edea,#fed6e3);">ن</div>
+        <div>
+          <div class="author-name">نور الدين عادل</div>
+          <div class="author-role">Founder — EduNow</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<section id="stats">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <div class="stat-num" data-target="1000">0</div>
+      <div class="stat-label">مشروع مبتكر</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-num" data-target="350">0</div>
+      <div class="stat-label">عميل حول العالم</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-num" data-target="13">0</div>
+      <div class="stat-label">تعاون دولي</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section id="faq">
+  <div class="section-header reveal">
+    <div class="section-tag">// الأسئلة الشائعة</div>
+    <h2 class="section-title">أسئلة شائعة عنا</h2>
+  </div>
+
+  <div class="faq-inner">
+    <div class="faq-item reveal">
+      <div class="faq-q">ما هي الخدمات التي تقدمها XCODE؟ <span class="faq-arrow">⌄</span></div>
+      <div class="faq-a">نقدم طيفاً واسعاً من الخدمات تشمل: برمجة المواقع والتطبيقات، تصميم UI/UX، هوية بصرية، تسويق رقمي، إدارة السوشيال ميديا، اختبار الأمان، وإدارة المشاريع.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">كيف يمكنني البدء في مشروع جديد معكم؟ <span class="faq-arrow">⌄</span></div>
+      <div class="faq-a">تواصل معنا عبر الواتساب أو البريد الإلكتروني، وسيتواصل معك أحد متخصصينا لمناقشة تفاصيل مشروعك وتحديد الاحتياجات والميزانية والجدول الزمني.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">هل تقدمون دعم فني بعد الإطلاق؟ <span class="faq-arrow">⌄</span></div>
+      <div class="faq-a">نعم، نوفر دعمًا فنيًا متكاملاً بعد إطلاق المشروع لضمان عمله باستمرارية وكفاءة. يشمل الدعم الصيانة الدورية وحل أي مشكلات طارئة.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">ما هي تقنيات البرمجة التي تستخدمونها؟ <span class="faq-arrow">⌄</span></div>
+      <div class="faq-a">نستخدم أحدث التقنيات مثل React, Next.js, Node.js, Python, Flutter للموبايل، وقواعد بيانات متنوعة مثل PostgreSQL وMongoDB، مع خدمات سحابية كـ AWS وGoogle Cloud.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">هل يمكنني تخصيص خدماتكم لتناسب احتياجاتي؟ <span class="faq-arrow">⌄</span></div>
+      <div class="faq-a">بالتأكيد! كل مشروع لدينا مصمم خصيصاً لاحتياجات العميل. نستمع إلى متطلباتك ونقدم حلاً مخصصاً يناسب طبيعة عملك وميزانيتك وأهدافك.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="section-header reveal">
+    <div class="section-tag">// تواصل معنا</div>
+    <h2 class="section-title">نحن هنا لمساعدتك</h2>
+  </div>
+  <div class="contact-inner">
+    <div class="contact-card reveal">
+      <div class="contact-icon">📞</div>
+      <h4>اتصل بنا في أي وقت</h4>
+      <a href="https://wa.me/201000000000?text=مرحباً،%20أريد%20البدء%20في%20مشروع%20جديد">01000000000</a>
+    </div>
+    <div class="contact-card reveal">
+      <div class="contact-icon">📍</div>
+      <h4>العنوان الخاص بنا</h4>
+      <p>القاهرة، مصر</p>
+    </div>
+    <div class="contact-card reveal">
+      <div class="contact-icon">✉️</div>
+      <h4>تواصل عبر البريد</h4>
+      <a href="mailto:hello@xcode.dev">hello@xcode.dev</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BAND ── -->
+<div class="cta-band reveal">
+  <h2>جاهز تبدأ مشروعك <span>معنا؟</span></h2>
+  <p>تواصل معنا الآن وسنحول فكرتك إلى واقع رقمي مميز</p>
+  <a href="https://wa.me/201000000000?text=مرحباً،%20أريد%20البدء%20في%20مشروع%20جديد" class="btn-primary">ابدأ الآن →</a>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#" class="logo">XCODE</a>
+      <p>شركة تطوير برمجيات متكاملة تقدم خدمات شاملة في مجال البرمجة والتكنولوجيا والتصميم الرقمي.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="#">f</a>
+        <a class="social-btn" href="#">in</a>
+        <a class="social-btn" href="#">✈</a>
+        <a class="social-btn" href="#">X</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>روابط الموقع</h5>
+      <ul>
+        <li><a href="#">الرئيسية</a></li>
+        <li><a href="#services">خدماتنا</a></li>
+        <li><a href="#why-us">لماذا نحن</a></li>
+        <li><a href="#portfolio">أعمالنا</a></li>
+        <li><a href="#testimonials">عملاؤنا</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>خدمات XCODE</h5>
+      <ul>
+        <li><a href="#">برمجة المواقع</a></li>
+        <li><a href="#">برمجة التطبيقات</a></li>
+        <li><a href="#">تصميم UI/UX</a></li>
+        <li><a href="#">إدارة المشاريع</a></li>
+        <li><a href="#">التسويق الإلكتروني</a></li>
+        <li><a href="#">اختبار الأمان</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© جميع الحقوق محفوظة <span>XCODE</span> 2025</p>
+    <p>صُنع بـ ❤️ من فريق <span>XCODE</span></p>
+  </div>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => observer.observe(el));
+
+// ── FAQ ──
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+
+// ── COUNTER ──
+const counters = document.querySelectorAll('.stat-num[data-target]');
+const countObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.dataset.target);
+      const suffix = target >= 1000 ? '+' : target >= 100 ? '+' : '+';
+      let current = 0;
+      const step = Math.ceil(target / 60);
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = current.toLocaleString('ar') + suffix;
+        if (current >= target) clearInterval(timer);
+      }, 20);
+      countObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => countObserver.observe(c));
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', () => {
+  document.querySelector('nav').style.background =
+    window.scrollY > 50 ? 'rgba(3,10,15,0.97)' : 'rgba(3,10,15,0.85)';
+});
+</script>
+</body>
+</html>
