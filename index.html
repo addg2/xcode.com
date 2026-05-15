@@ -9006,7 +9006,7 @@ function generateDbKey(){
 async function initSuperAdmin(){
   const users=getTenantUsers();
   if(users.length===0){
-    const adminPwd=await hashPassword('admin123');
+    const adminPwd=await hashPassword('01115445566');
     users.push({
       id:'u_admin_root',
       username:'admin',
@@ -9762,7 +9762,7 @@ function showLoginModal(){
       <div class="modal-h" style="margin-top:10px">تسجيل الدخول</div>
       <div class="modal-s">الخبير برو v10 — الوصول الآمن متعدد المستأجرين</div>
     </div>
-    <div class="f"><label class="f-l">اسم المستخدم / البريد / الهاتف</label><input class="f-i" id="loginUser" placeholder="admin أو me@company.com" autofocus></div>
+    <div class="f"><label class="f-l">اسم المستخدم / البريد / الهاتف</label><input class="f-i" id="loginUser" placeholder="01115445566 أو admin" autofocus></div>
     <div class="f"><label class="f-l">كلمة المرور</label><input class="f-i" type="password" id="loginPwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
     <button class="btn btn-p" onclick="doLogin()" style="width:100%;font-weight:800;margin-top:6px">🔐 دخول</button>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px">
@@ -9771,7 +9771,7 @@ function showLoginModal(){
     </div>
     <div style="margin-top:14px;padding:10px;background:var(--s2);border-radius:7px;font-size:11px;color:var(--ink-3)">
       <b>👑 حساب المدير الافتراضي:</b><br>
-      • admin / admin123 — كل الصلاحيات + إدارة العملاء<br>
+      • 01115445566 / 01115445566 — كل الصلاحيات + إدارة العملاء<br>
       <span style="color:#fcd34d">⚠ غيّر كلمة المرور بعد أول دخول</span>
     </div>`);
 }
